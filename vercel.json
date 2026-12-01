@@ -4,5 +4,5 @@
   "installCommand": "npm ci",
   "buildCommand": "npx ng build docs",
   "outputDirectory": "dist/docs/browser",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.csr.html" }]
 }

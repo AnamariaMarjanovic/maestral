@@ -56,7 +56,12 @@
             "styles": [
               "projects/docs/src/styles.css",
               "projects/maestral/styles/maestral.css"
-            ]
+            ],
+            "loader": {
+              ".md": "text"
+            },
+            "server": "projects/docs/src/main.server.ts",
+            "outputMode": "static"
           },
           "configurations": {
             "production": {

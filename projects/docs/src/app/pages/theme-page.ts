@@ -1,4 +1,5 @@
 import { DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Component, linkedSignal, signal } from '@angular/core';
 import { FormField, form, pattern, required } from '@angular/forms/signals';
 import { MsButton } from 'maestral/button';
@@ -13,6 +14,7 @@ const DEFAULTS: ThemeInput = { primary: '#354faa', shape: 'sail', density: 'comf
   selector: 'docs-theme-page',
   imports: [
     DecimalPipe,
+    RouterLink,
     FormField,
     MsButton,
     MsCheckbox,

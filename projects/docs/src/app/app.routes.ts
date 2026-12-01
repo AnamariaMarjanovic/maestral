@@ -3,8 +3,23 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    title: 'Maestral',
+    title: 'Maestral: accessible Angular forms and themes',
     loadComponent: () => import('./pages/home'),
+  },
+  {
+    path: 'installation',
+    title: 'Installation · Maestral',
+    loadComponent: () => import('./pages/installation-page'),
+  },
+  {
+    path: 'changelog',
+    title: 'Changelog · Maestral',
+    loadComponent: () => import('./pages/changelog-page'),
+  },
+  {
+    path: 'tokens',
+    title: 'Design tokens · Maestral',
+    loadComponent: () => import('./pages/tokens-page'),
   },
   {
     path: 'theme',
@@ -35,11 +50,6 @@ export const routes: Routes = [
     path: 'components/error-summary',
     title: 'Error summary · Maestral',
     loadComponent: () => import('./pages/error-summary-page'),
-  },
-  {
-    path: 'tokens',
-    title: 'Design tokens · Maestral',
-    loadComponent: () => import('./pages/tokens-page'),
   },
   { path: '**', redirectTo: '' },
 ];

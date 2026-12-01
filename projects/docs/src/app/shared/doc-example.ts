@@ -1,10 +1,10 @@
-import { Component, input, signal } from '@angular/core';
-import { MsButton } from 'maestral/button';
+import { Component, input } from '@angular/core';
+import { CopyButton } from './copy-button';
 
 /** A live example with its source code and a copy button. */
 @Component({
   selector: 'docs-example',
-  imports: [MsButton],
+  imports: [CopyButton],
   template: `
     <figure class="example">
       <div class="example__preview">
@@ -12,10 +12,7 @@ import { MsButton } from 'maestral/button';
       </div>
       <div class="example__code">
         <pre><code>{{ code() }}</code></pre>
-        <button msButton type="button" variant="ghost" size="sm" class="example__copy" (click)="copy()">
-          {{ copied() ? 'Copied' : 'Copy' }}
-        </button>
-        <span class="example__status" role="status">{{ copied() ? 'Code copied to clipboard' : '' }}</span>
+        <docs-copy-button class="example__copy" [text]="code()" />
       </div>
     </figure>
   `,
@@ -49,27 +46,8 @@ import { MsButton } from 'maestral/button';
       inset-block-start: var(--ms-space-2);
       inset-inline-end: var(--ms-space-2);
     }
-
-    .example__status {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
   `,
 })
 export class DocExample {
   readonly code = input.required<string>();
-  protected readonly copied = signal(false);
-
-  protected async copy(): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(this.code());
-      this.copied.set(true);
-      setTimeout(() => this.copied.set(false), 2000);
-    } catch {
-      // Clipboard can be blocked; the code stays selectable by hand.
-    }
-  }
 }
