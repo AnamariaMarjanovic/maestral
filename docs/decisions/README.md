@@ -32,6 +32,7 @@ record supersedes the old one and both stay in the history.
 | 0020 | [Theme builder](0020-theme-builder.md)                                                     | Accepted |
 | 0021 | [Dialog on the native element](0021-dialog.md)                                             | Accepted |
 | 0022 | [Docs navigation and prerendering](0022-docs-navigation-and-prerendering.md)             | Accepted |
+| 0023 | [Reactive Forms and ngModel support](0023-reactive-forms-support.md)                       | Accepted |
 
 ## Template
 

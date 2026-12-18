@@ -10,6 +10,23 @@ and linked from here.
 
 ## [Unreleased]
 
+### Added
+
+- **Reactive Forms and `ngModel` support.** `msInput`, `msCheckbox` and
+  `msRadio` now read validation state from `formControlName`,
+  `[formControl]` and `[(ngModel)]` as well as from Signal Forms, so
+  `<ms-field>` and `<ms-fieldset>` show the asterisk and errors in existing
+  applications without rewriting their forms. Built-in validator errors get
+  the same messages as Signal Forms, and a custom validator can return its
+  own message ([ADR-0023](docs/decisions/0023-reactive-forms-support.md)).
+- **`<ms-error-summary>` accepts a Reactive Forms `FormGroup`.** It lists
+  every invalid control in order, lists cross-field errors of the group
+  without a link, and marks every control as touched on a submit attempt, so
+  the summary and the field messages agree.
+- **`injectMsNgControlState()` and `msErrorsFromValidationErrors()`** in
+  `maestral/field`, for building your own control directives on the same
+  behaviour.
+
 ## [0.3.0] - 2026-11-26
 
 ### Added

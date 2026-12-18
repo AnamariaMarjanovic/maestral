@@ -2,8 +2,9 @@ import { Signal, computed } from '@angular/core';
 import { MsValidationError } from './error-messages';
 
 /**
- * The parts of a Signal Forms field state that Maestral reads. Typed
- * structurally, so this entry point does not depend on `@angular/forms`.
+ * The parts of a field state that Maestral reads. Signal Forms field states
+ * match it structurally; for Reactive Forms and `ngModel`,
+ * `injectMsNgControlState` builds one.
  */
 export interface MsFormFieldStateLike {
   touched(): boolean;

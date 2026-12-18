@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormField, form, minLength, required } from '@angular/forms/signals';
 import { MsField } from 'maestral/field';
 import { MsInput } from 'maestral/input';
@@ -7,7 +8,7 @@ import { DocExample } from '../shared/doc-example';
 
 @Component({
   selector: 'docs-field-page',
-  imports: [FormField, MsField, MsInput, ApiTable, DocExample],
+  imports: [FormField, MsField, MsInput, ApiTable, DocExample, RouterLink],
   template: `
     <h1>Field and input</h1>
     <p class="lead">
@@ -43,6 +44,10 @@ import { DocExample } from '../shared/doc-example';
       </div>
     </docs-example>
     <pre><code>{{ validationTs }}</code></pre>
+    <p>
+      Using <code>formControlName</code> or <code>ngModel</code>? It works the same way; see
+      <a routerLink="/reactive-forms">Reactive Forms</a>.
+    </p>
 
     <h2>Explicit error</h2>
     <p>

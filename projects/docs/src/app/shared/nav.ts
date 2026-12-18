@@ -24,6 +24,7 @@ export const NAV: readonly NavGroup[] = [
       { label: 'Field and input', path: '/components/field' },
       { label: 'Checkbox and radio', path: '/components/checkbox-and-radio' },
       { label: 'Error summary', path: '/components/error-summary' },
+      { label: 'Reactive Forms', path: '/reactive-forms' },
     ],
   },
   {

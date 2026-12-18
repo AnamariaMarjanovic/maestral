@@ -5,20 +5,67 @@ import {
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   input,
   signal,
   viewChild,
 } from '@angular/core';
+import { AbstractControl, FormArray, FormGroup } from '@angular/forms';
 import type { FieldTree } from '@angular/forms/signals';
-import { MS_ERROR_MESSAGES, msResolveErrorMessage } from 'maestral/field';
+import {
+  MS_ERROR_MESSAGES,
+  MsErrorMessages,
+  msControlElement,
+  msErrorsFromValidationErrors,
+  msResolveErrorMessage,
+} from 'maestral/field';
 
 interface MsErrorSummaryItem {
   readonly key: number;
   readonly message: string;
   readonly targetId: string | null;
-  /** The element the field is bound to with `[formField]`, if any. */
+  /** The element the field is bound to, if any. */
   readonly element: HTMLElement | null;
+}
+
+type MsSummaryEntry = Omit<MsErrorSummaryItem, 'key'>;
+
+function entry(element: HTMLElement | null, message: string): MsSummaryEntry {
+  return { message, targetId: element?.id || null, element };
+}
+
+/** Signal Forms: one entry per invalid field, with that field's first error. */
+function signalFormEntries(form: FieldTree<unknown>, messages: MsErrorMessages): MsSummaryEntry[] {
+  const seen = new Set<unknown>();
+  const entries: MsSummaryEntry[] = [];
+  for (const error of form().errorSummary()) {
+    if (seen.has(error.fieldTree)) {
+      continue;
+    }
+    seen.add(error.fieldTree);
+    const element = error.fieldTree().formFieldBindings()[0]?.element ?? null;
+    entries.push(entry(element, msResolveErrorMessage(error, messages)));
+  }
+  return entries;
+}
+
+/**
+ * Reactive Forms: walks the control tree in order. A group's own error (from
+ * a cross-field validator) comes before its controls and has no link.
+ */
+function reactiveEntries(control: AbstractControl, messages: MsErrorMessages): MsSummaryEntry[] {
+  const entries: MsSummaryEntry[] = [];
+  const [first] = msErrorsFromValidationErrors(control.errors);
+  if (first) {
+    entries.push(entry(msControlElement(control), msResolveErrorMessage(first, messages)));
+  }
+  if (control instanceof FormGroup || control instanceof FormArray) {
+    for (const child of Object.values(control.controls) as AbstractControl[]) {
+      entries.push(...reactiveEntries(child, messages));
+    }
+  }
+  return entries;
 }
 
 let nextId = 0;
@@ -28,7 +75,8 @@ let nextId = 0;
  * moves focus to the list so screen reader users hear about the problem
  * straight away. Each item links to its field.
  *
- * Place it at the top of the `<form>` it summarises:
+ * Place it at the top of the `<form>` it summarises. It takes a Signal Forms
+ * field tree or a Reactive Forms `FormGroup`:
  *
  * ```html
  * <form novalidate (submit)="onSubmit($event)">
@@ -36,6 +84,9 @@ let nextId = 0;
  *   ...
  * </form>
  * ```
+ *
+ * With Reactive Forms, a submit attempt marks every control as touched, as
+ * Signal Forms' `submit()` does, so each field shows its error as well.
  */
 @Component({
   selector: 'ms-error-summary',
@@ -69,8 +120,8 @@ let nextId = 0;
   `,
 })
 export class MsErrorSummary {
-  /** The Signal Forms field tree of the form to summarise. */
-  readonly form = input.required<FieldTree<unknown>>();
+  /** The form to summarise: a Signal Forms field tree or a Reactive Forms control. */
+  readonly form = input.required<FieldTree<unknown> | AbstractControl>();
   readonly title = input('There is a problem');
 
   private readonly messages = inject(MS_ERROR_MESSAGES);
@@ -84,25 +135,25 @@ export class MsErrorSummary {
   /** Becomes true on the first submit attempt. */
   private readonly attempted = signal(false);
 
+  /**
+   * Reactive Forms state is not reactive, so every event of the control tree
+   * (value, status, touched, reset) bumps this counter to re-read it.
+   */
+  private readonly version = signal(0);
+
   /** One item per invalid field, in form order, with that field's first error. */
   protected readonly items = computed<MsErrorSummaryItem[]>(() => {
-    const errors = this.form()().errorSummary();
-    const seen = new Set<unknown>();
-    const items: MsErrorSummaryItem[] = [];
-    for (const error of errors) {
-      if (seen.has(error.fieldTree)) {
-        continue;
-      }
-      seen.add(error.fieldTree);
-      const element = error.fieldTree().formFieldBindings()[0]?.element ?? null;
-      items.push({
-        key: items.length,
-        message: msResolveErrorMessage(error, this.messages),
-        targetId: element?.id || null,
-        element,
-      });
-    }
-    return items;
+    const form = this.form();
+    const entries =
+      form instanceof AbstractControl
+        ? (this.version(), reactiveEntries(form, this.messages))
+        : signalFormEntries(form, this.messages);
+    return entries.map((item, key) => ({ ...item, key }));
+  });
+
+  private readonly touched = computed(() => {
+    const form = this.form();
+    return form instanceof AbstractControl ? (this.version(), form.touched) : form().touched();
   });
 
   /**
@@ -110,10 +161,18 @@ export class MsErrorSummary {
    * the form clears touched, which hides the summary until the next attempt.
    */
   protected readonly visible = computed(
-    () => this.attempted() && this.form()().touched() && this.items().length > 0,
+    () => this.attempted() && this.touched() && this.items().length > 0,
   );
 
   constructor() {
+    effect((onCleanup) => {
+      const form = this.form();
+      if (form instanceof AbstractControl) {
+        const subscription = form.events.subscribe(() => this.version.update((value) => value + 1));
+        onCleanup(() => subscription.unsubscribe());
+      }
+    });
+
     afterNextRender(() => {
       const formElement = this.host.nativeElement.closest('form');
       if (!formElement) {
@@ -126,6 +185,10 @@ export class MsErrorSummary {
   }
 
   private onSubmitAttempt(): void {
+    const form = this.form();
+    if (form instanceof AbstractControl) {
+      form.markAllAsTouched();
+    }
     this.attempted.set(true);
     // Wait until the summary is rendered, then move focus to it.
     afterNextRender(() => this.summary()?.nativeElement.focus(), { injector: this.injector });

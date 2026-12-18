@@ -1,6 +1,11 @@
-import { DestroyRef, Directive, OnInit, computed, inject, input } from '@angular/core';
+import { AfterContentInit, DestroyRef, Directive, OnInit, computed, inject, input } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
-import { MsFieldset, msValidationRequired, msVisibleErrors } from 'maestral/field';
+import {
+  MsFieldset,
+  injectMsNgControlState,
+  msValidationRequired,
+  msVisibleErrors,
+} from 'maestral/field';
 
 /**
  * A label that sits beside its checkbox or radio button. Wrapping the control
@@ -23,11 +28,11 @@ let nextId = 0;
 
 /**
  * Shared behaviour of checkboxes and radio buttons: inside `<ms-fieldset>`
- * they report their Signal Forms validation state to the group and take the
- * group's invalid state.
+ * they report their validation state (Signal Forms, Reactive Forms or
+ * `ngModel`) to the group and take the group's invalid state.
  */
 @Directive()
-abstract class MsChoiceControl implements OnInit {
+abstract class MsChoiceControl implements OnInit, AfterContentInit {
   /**
    * Optional custom id. When omitted, one is generated, so the error summary
    * can always link to the control.
@@ -38,6 +43,7 @@ abstract class MsChoiceControl implements OnInit {
 
   private readonly fieldset = inject(MsFieldset, { optional: true });
   private readonly formField = inject(FormField, { self: true, optional: true });
+  private readonly ngControlState = injectMsNgControlState();
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly invalid = computed(() => !!this.fieldset?.invalid());
@@ -45,13 +51,19 @@ abstract class MsChoiceControl implements OnInit {
   // Connect in ngOnInit, not the constructor: by then Angular has set the
   // [formField] input on this element, so the group can read its state.
   ngOnInit(): void {
-    const state = () => this.formField?.state();
+    const state = () => (this.formField ? this.formField.state() : this.ngControlState.state());
     const disconnect = this.fieldset?.registerControl({
       errors: msVisibleErrors(state),
       required: msValidationRequired(state),
     });
     if (disconnect) {
       this.destroyRef.onDestroy(disconnect);
+    }
+  }
+
+  ngAfterContentInit(): void {
+    if (!this.formField) {
+      this.ngControlState.connect();
     }
   }
 }

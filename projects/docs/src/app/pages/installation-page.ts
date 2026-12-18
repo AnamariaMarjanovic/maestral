@@ -12,7 +12,11 @@ import { CodeBlock } from '../shared/code-block';
     <h2>Requirements</h2>
     <ul>
       <li>Angular 22.2 or later, with standalone components.</li>
-      <li>Signal Forms (<code>&#64;angular/forms/signals</code>) for automatic validation errors.</li>
+      <li>
+        Automatic validation errors work with Signal Forms, Reactive Forms and
+        <code>ngModel</code>. The examples use Signal Forms;
+        <a routerLink="/reactive-forms">Reactive Forms</a> has its own page.
+      </li>
       <li>An evergreen browser: Maestral uses cascade layers, <code>light-dark()</code> and OKLCH colors.</li>
     </ul>
 

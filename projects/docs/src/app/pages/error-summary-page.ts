@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ContactForm } from '../examples/contact-form/contact-form';
 import { ApiRow, ApiTable } from '../shared/api-table';
 
 @Component({
   selector: 'docs-error-summary-page',
-  imports: [ContactForm, ApiTable],
+  imports: [ContactForm, ApiTable, RouterLink],
   template: `
     <h1>Error summary</h1>
     <p class="lead">
@@ -23,6 +24,10 @@ import { ApiRow, ApiTable } from '../shared/api-table';
     <h2>Usage</h2>
     <p>Place the summary at the top of the form and give it the form's field tree:</p>
     <pre><code>{{ usage }}</code></pre>
+    <p>
+      With Reactive Forms, give it the <code>FormGroup</code> instead; see
+      <a routerLink="/reactive-forms">Reactive Forms</a>.
+    </p>
 
     <h2>Why it matters</h2>
     <p>
@@ -55,7 +60,7 @@ export default class ErrorSummaryPage {
 </form>`;
 
   protected readonly api: ApiRow[] = [
-    { name: 'form', type: 'FieldTree<unknown>', description: 'Required. The Signal Forms field tree to summarise.' },
+    { name: 'form', type: 'FieldTree<unknown> | AbstractControl', description: 'Required. The form to summarise: a Signal Forms field tree or a Reactive Forms group.' },
     { name: 'title', type: 'string', default: "'There is a problem'", description: 'Heading of the summary.' },
   ];
 }

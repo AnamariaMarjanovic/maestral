@@ -28,8 +28,9 @@ never in the way. That is the goal for this library too.
 
 ## Requirements
 
-Angular 22.2 or later, with Signal Forms (`@angular/forms/signals`) for
-automatic validation errors.
+Angular 22.2 or later. Automatic validation errors work with Signal Forms
+(`[formField]`), Reactive Forms (`formControlName`, `[formControl]`) and
+template-driven forms (`ngModel`).
 
 ## Installation
 

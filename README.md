@@ -29,7 +29,8 @@ For installation and usage, see the
 ## What makes it different
 
 - **Forms as the core.** `<ms-field>` wires labels, hints and errors to the
-  control. With Signal Forms, errors appear once the user leaves a field.
+  control. With Signal Forms, Reactive Forms or `ngModel`, errors appear once
+  the user leaves a field.
   `<ms-error-summary>` lists all problems after a failed submit and moves
   focus to them.
 - **The sail.** Controls round three corners and keep one sharp, like a sail

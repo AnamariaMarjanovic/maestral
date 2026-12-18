@@ -51,5 +51,10 @@ export const routes: Routes = [
     title: 'Error summary · Maestral',
     loadComponent: () => import('./pages/error-summary-page'),
   },
+  {
+    path: 'reactive-forms',
+    title: 'Reactive Forms · Maestral',
+    loadComponent: () => import('./pages/reactive-forms-page'),
+  },
   { path: '**', redirectTo: '' },
 ];
