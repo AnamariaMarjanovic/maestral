@@ -1,5 +1,12 @@
 import { Component, Signal, booleanAttribute, computed, inject, input, signal } from '@angular/core';
-import { MS_ERROR_MESSAGES, MsValidationError, msResolveErrorMessage } from './error-messages';
+import {
+  MS_ERROR_MESSAGES,
+  MsFieldMessages,
+  MsValidationError,
+  msMergeFieldMessages,
+  msRegisterErrorMessages,
+  msResolveErrorMessage,
+} from './error-messages';
 
 /** A control inside `<ms-fieldset>`, such as `MsRadio` or `MsCheckbox`. */
 export interface MsFieldsetControl {
@@ -7,6 +14,11 @@ export interface MsFieldsetControl {
   readonly errors?: Signal<readonly MsValidationError[]>;
   /** Whether the control's validation rules make it required. */
   readonly required?: Signal<boolean>;
+  /**
+   * The native element, so the error summary can describe its errors in the
+   * same words as the group.
+   */
+  readonly element?: HTMLElement;
 }
 
 let nextId = 0;
@@ -54,8 +66,22 @@ export class MsFieldset {
   readonly error = input<string>();
   /** Marks the group as required even without a `required` validator. */
   readonly required = input(false, { transform: booleanAttribute });
+  /**
+   * Messages for this group by error kind, such as
+   * `{ required: 'Enter your email address' }`. They win over the configured
+   * messages; a message set in the schema or by a validator still wins.
+   */
+  readonly messages = input<MsFieldMessages>();
 
-  private readonly messages = inject(MS_ERROR_MESSAGES);
+  private readonly configuredMessages = inject(MS_ERROR_MESSAGES);
+  private readonly effectiveMessages = computed(() =>
+    msMergeFieldMessages(this.configuredMessages, this.messages()),
+  );
+
+  /** The text this group shows for `error`. */
+  resolveMessage(error: MsValidationError): string {
+    return msResolveErrorMessage(error, this.effectiveMessages());
+  }
 
   private readonly baseId = `ms-fieldset-${nextId++}`;
   readonly hintId = `${this.baseId}-hint`;
@@ -76,7 +102,7 @@ export class MsFieldset {
     for (const control of this.controls()) {
       const [first] = control.errors?.() ?? [];
       if (first) {
-        return msResolveErrorMessage(first, this.messages);
+        return this.resolveMessage(first);
       }
     }
     return null;
@@ -93,6 +119,9 @@ export class MsFieldset {
 
   /** Called by a control inside the group. Returns a function that disconnects it. */
   registerControl(control: MsFieldsetControl): () => void {
+    if (control.element) {
+      msRegisterErrorMessages(control.element, (error) => this.resolveMessage(error));
+    }
     this.controls.update((controls) => [...controls, control]);
     return () => this.controls.update((controls) => controls.filter((item) => item !== control));
   }

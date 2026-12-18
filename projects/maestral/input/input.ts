@@ -1,4 +1,4 @@
-import { AfterContentInit, Directive, OnInit, computed, inject, input } from '@angular/core';
+import { AfterContentInit, Directive, ElementRef, OnInit, computed, inject, input } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import {
   MsField,
@@ -36,6 +36,7 @@ export class MsInput implements OnInit, AfterContentInit {
   protected readonly field = inject(MsField, { optional: true });
   private readonly formField = inject(FormField, { self: true, optional: true });
   private readonly ngControlState = injectMsNgControlState();
+  private readonly element: HTMLElement = inject(ElementRef).nativeElement;
 
   private readonly generatedId = this.field?.fallbackControlId ?? `ms-input-${nextId++}`;
   readonly effectiveId = computed(() => this.id() ?? this.generatedId);
@@ -48,6 +49,7 @@ export class MsInput implements OnInit, AfterContentInit {
       id: this.effectiveId,
       errors: msVisibleErrors(state),
       required: msValidationRequired(state),
+      element: this.element,
     });
   }
 

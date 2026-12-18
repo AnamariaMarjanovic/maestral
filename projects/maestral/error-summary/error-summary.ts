@@ -17,8 +17,8 @@ import {
   MS_ERROR_MESSAGES,
   MsErrorMessages,
   msControlElement,
+  msErrorMessageFor,
   msErrorsFromValidationErrors,
-  msResolveErrorMessage,
 } from 'maestral/field';
 
 interface MsErrorSummaryItem {
@@ -45,7 +45,7 @@ function signalFormEntries(form: FieldTree<unknown>, messages: MsErrorMessages):
     }
     seen.add(error.fieldTree);
     const element = error.fieldTree().formFieldBindings()[0]?.element ?? null;
-    entries.push(entry(element, msResolveErrorMessage(error, messages)));
+    entries.push(entry(element, msErrorMessageFor(element, error, messages)));
   }
   return entries;
 }
@@ -58,7 +58,8 @@ function reactiveEntries(control: AbstractControl, messages: MsErrorMessages): M
   const entries: MsSummaryEntry[] = [];
   const [first] = msErrorsFromValidationErrors(control.errors);
   if (first) {
-    entries.push(entry(msControlElement(control), msResolveErrorMessage(first, messages)));
+    const element = msControlElement(control);
+    entries.push(entry(element, msErrorMessageFor(element, first, messages)));
   }
   if (control instanceof FormGroup || control instanceof FormArray) {
     for (const child of Object.values(control.controls) as AbstractControl[]) {

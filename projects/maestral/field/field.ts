@@ -7,7 +7,14 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { MS_ERROR_MESSAGES, MsValidationError, msResolveErrorMessage } from './error-messages';
+import {
+  MS_ERROR_MESSAGES,
+  MsFieldMessages,
+  MsValidationError,
+  msMergeFieldMessages,
+  msRegisterErrorMessages,
+  msResolveErrorMessage,
+} from './error-messages';
 
 /** A control that can be placed inside `<ms-field>`, such as `MsInput`. */
 export interface MsFieldControl {
@@ -20,6 +27,11 @@ export interface MsFieldControl {
   readonly errors?: Signal<readonly MsValidationError[]>;
   /** Whether the control's validation rules make it required. */
   readonly required?: Signal<boolean>;
+  /**
+   * The native element, so the error summary can describe its errors in the
+   * same words as the field.
+   */
+  readonly element?: HTMLElement;
 }
 
 let nextId = 0;
@@ -65,8 +77,22 @@ export class MsField {
   readonly error = input<string>();
   /** Marks the field as required even without a `required` validator. */
   readonly required = input(false, { transform: booleanAttribute });
+  /**
+   * Messages for this field by error kind, such as
+   * `{ required: 'Enter your email address' }`. They win over the configured
+   * messages; a message set in the schema or by a validator still wins.
+   */
+  readonly messages = input<MsFieldMessages>();
 
-  private readonly messages = inject(MS_ERROR_MESSAGES);
+  private readonly configuredMessages = inject(MS_ERROR_MESSAGES);
+  private readonly effectiveMessages = computed(() =>
+    msMergeFieldMessages(this.configuredMessages, this.messages()),
+  );
+
+  /** The text this field shows for `error`. */
+  resolveMessage(error: MsValidationError): string {
+    return msResolveErrorMessage(error, this.effectiveMessages());
+  }
 
   private readonly baseId = `ms-field-${nextId++}`;
   readonly hintId = `${this.baseId}-hint`;
@@ -87,7 +113,7 @@ export class MsField {
       return explicit;
     }
     const [first] = this.control()?.errors?.() ?? [];
-    return first ? msResolveErrorMessage(first, this.messages) : null;
+    return first ? this.resolveMessage(first) : null;
   });
 
   readonly invalid = computed(() => this.errorMessage() !== null);
@@ -102,5 +128,8 @@ export class MsField {
   /** Called by a control inside the field to connect itself. */
   registerControl(control: MsFieldControl): void {
     this.control.set(control);
+    if (control.element) {
+      msRegisterErrorMessages(control.element, (error) => this.resolveMessage(error));
+    }
   }
 }

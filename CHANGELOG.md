@@ -26,6 +26,21 @@ and linked from here.
 - **`injectMsNgControlState()` and `msErrorsFromValidationErrors()`** in
   `maestral/field`, for building your own control directives on the same
   behaviour.
+- **`messages` input on `<ms-field>` and `<ms-fieldset>`**, such as
+  `[messages]="{ required: 'Enter your email address' }"`, as a text or a
+  function. A generic "This field is required" does not say which field is
+  wrong, which matters most in the error summary; Reactive Forms had no place
+  for a specific message. The error summary uses the field's words, so both
+  always say the same. A message from the schema or a validator still wins
+  ([ADR-0024](docs/decisions/0024-messages-per-field.md)).
+- **`msErrorDetail()`** reads a detail such as `minLength` from an error,
+  for messages that mention the limit.
+
+### Fixed
+
+- **Error message example in the docs.** It read `error['minLength']`,
+  which does not compile with strict TypeScript; it now uses
+  `msErrorDetail()`.
 
 ## [0.3.0] - 2026-11-26
 

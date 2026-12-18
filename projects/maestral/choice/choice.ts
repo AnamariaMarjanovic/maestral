@@ -1,4 +1,13 @@
-import { AfterContentInit, DestroyRef, Directive, OnInit, computed, inject, input } from '@angular/core';
+import {
+  AfterContentInit,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  OnInit,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import {
   MsFieldset,
@@ -45,6 +54,7 @@ abstract class MsChoiceControl implements OnInit, AfterContentInit {
   private readonly formField = inject(FormField, { self: true, optional: true });
   private readonly ngControlState = injectMsNgControlState();
   private readonly destroyRef = inject(DestroyRef);
+  private readonly element: HTMLElement = inject(ElementRef).nativeElement;
 
   protected readonly invalid = computed(() => !!this.fieldset?.invalid());
 
@@ -55,6 +65,7 @@ abstract class MsChoiceControl implements OnInit, AfterContentInit {
     const disconnect = this.fieldset?.registerControl({
       errors: msVisibleErrors(state),
       required: msValidationRequired(state),
+      element: this.element,
     });
     if (disconnect) {
       this.destroyRef.onDestroy(disconnect);

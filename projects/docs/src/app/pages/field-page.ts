@@ -91,11 +91,22 @@ import { DocExample } from '../shared/doc-example';
 
     <h2>Error messages</h2>
     <p>
-      Built-in validators have plain English messages that say what to do. A
-      <code>message</code> set in the schema wins. To translate or reword messages, provide your
-      own per error kind; the rest keep their defaults.
+      Built-in validators have plain English messages that say what to do. To translate or reword
+      them for the whole app, provide your own per error kind; the rest keep their defaults.
     </p>
     <pre><code>{{ messages }}</code></pre>
+    <p>
+      A generic "This field is required" does not say which field, which matters most in the
+      error summary. Give a field its own messages with <code>messages</code>: a text, or a
+      function when the message needs details of the error. The error summary uses the same
+      words.
+    </p>
+    <pre><code>{{ fieldMessages }}</code></pre>
+    <p>
+      When several apply, the most specific wins: a <code>message</code> set in the schema or
+      returned by a validator, then the field's <code>messages</code>, then the configured
+      messages.
+    </p>
 
     <h2>Accessibility</h2>
     <ul>
@@ -156,20 +167,35 @@ readonly signupForm = form(this.signup, (path) => {
 </ms-field>`;
 
   protected readonly messages = `// app.config.ts
-import { provideMsErrorMessages } from 'maestral/field';
+import { msErrorDetail, provideMsErrorMessages } from 'maestral/field';
 
 providers: [
   provideMsErrorMessages({
     required: () => 'Polje je obavezno',
-    minLength: (error) => 'Unesite barem ' + error['minLength'] + ' znakova',
+    minLength: (error) => 'Unesite barem ' + msErrorDetail(error, 'minLength') + ' znakova',
   }),
 ]`;
+
+  protected readonly fieldMessages = `<ms-field label="Email" [messages]="{ required: 'Enter your email address' }">
+  <input msInput type="email" formControlName="email" />
+</ms-field>
+
+<ms-field label="Password" [messages]="passwordMessages">
+  <input msInput type="password" formControlName="password" />
+</ms-field>
+
+// In the component
+readonly passwordMessages: MsFieldMessages = {
+  required: 'Enter a password',
+  minLength: (error) => 'Use at least ' + msErrorDetail(error, 'minLength') + ' characters',
+};`;
 
   protected readonly fieldApi: ApiRow[] = [
     { name: 'label', type: 'string', description: 'Required. Text of the label.' },
     { name: 'hint', type: 'string', description: 'Extra guidance shown under the label.' },
     { name: 'error', type: 'string', description: 'Explicit error message. Wins over validation errors.' },
     { name: 'required', type: 'boolean', default: 'false', description: 'Marks the field as required without a required() rule.' },
+    { name: 'messages', type: 'MsFieldMessages', description: 'Messages for this field by error kind, as text or a function. Used by the error summary too.' },
   ];
 
   protected readonly inputApi: ApiRow[] = [
@@ -179,6 +205,8 @@ providers: [
 
   protected readonly messageApi: ApiRow[] = [
     { name: 'provideMsErrorMessages()', type: '(messages: MsErrorMessages) => Provider', description: 'Overrides or translates messages per error kind.' },
+    { name: 'msErrorDetail()', type: '(error, key: string) => unknown', description: 'Reads a detail such as minLength from an error, for messages that mention it.' },
     { name: 'MS_DEFAULT_ERROR_MESSAGES', type: 'MsErrorMessages', description: 'The built-in English messages.' },
+    { name: 'MsFieldMessages', type: 'Record<string, string | MsErrorMessageFn>', description: 'Type of the messages input on ms-field and ms-fieldset.' },
   ];
 }

@@ -40,7 +40,8 @@ import { ApiRow, ApiTable } from '../shared/api-table';
       <li>
         <strong>Errors:</strong> shown once the control is touched, the same moment as with Signal
         Forms. Built-in validators get the same plain-language messages, and
-        <code>provideMsErrorMessages()</code> translates both form systems at once.
+        <code>provideMsErrorMessages()</code> translates both form systems at once. Give each
+        field its own words with <code>messages</code>, as in the example.
       </li>
       <li>
         <strong>Reset:</strong> <code>form.reset()</code> clears touched, so errors and the summary
@@ -84,11 +85,11 @@ export default class ReactiveFormsPage {
   protected readonly usage = `<form novalidate [formGroup]="account" (ngSubmit)="onSubmit()">
   <ms-error-summary [form]="account" />
 
-  <ms-field label="Email">
+  <ms-field label="Email" [messages]="{ required: 'Enter your email address' }">
     <input msInput type="email" formControlName="email" />
   </ms-field>
 
-  <ms-fieldset legend="Plan">
+  <ms-fieldset legend="Plan" [messages]="{ required: 'Choose a plan' }">
     <label msChoice><input type="radio" msRadio formControlName="plan" value="free" /> Free</label>
     <label msChoice><input type="radio" msRadio formControlName="plan" value="team" /> Team</label>
   </ms-fieldset>

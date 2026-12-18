@@ -153,6 +153,7 @@ readonly demoForm = form(this.demo, (path) => {
     { name: 'hint', type: 'string', description: 'Extra guidance for the whole group.' },
     { name: 'error', type: 'string', description: 'Explicit error message. Wins over validation errors.' },
     { name: 'required', type: 'boolean', default: 'false', description: 'Marks the group as required without a required() rule.' },
+    { name: 'messages', type: 'MsFieldMessages', description: 'Messages for this group by error kind, as text or a function. Used by the error summary too.' },
   ];
 
   protected readonly directiveApi: ApiRow[] = [
