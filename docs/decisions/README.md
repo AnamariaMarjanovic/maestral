@@ -34,6 +34,7 @@ record supersedes the old one and both stay in the history.
 | 0022 | [Docs navigation and prerendering](0022-docs-navigation-and-prerendering.md)             | Accepted |
 | 0023 | [Reactive Forms and ngModel support](0023-reactive-forms-support.md)                       | Accepted |
 | 0024 | [Error messages per field](0024-messages-per-field.md)                                     | Accepted |
+| 0025 | [Button loading state and live announcer](0025-button-loading-and-live-announcer.md)       | Accepted |
 
 ## Template
 

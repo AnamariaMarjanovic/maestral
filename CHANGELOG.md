@@ -14,6 +14,20 @@ and linked from here.
 
 ### Added
 
+- **`loading` on `msButton`**, with `loadingLabel`. While an action runs,
+  the button keeps its width and keyboard focus, shows a spinner (a pulse
+  with reduced motion), ignores further clicks so a form is not sent twice,
+  and announces "Saving…" to screen readers. It uses `aria-disabled`, not
+  `disabled`, because a disabled button drops focus to the start of the page
+  ([ADR-0025](docs/decisions/0025-button-loading-and-live-announcer.md)).
+- **`maestral/live-announcer`**: `MsLiveAnnouncer.announce(message)` tells
+  screen reader users about something that happened without moving focus,
+  through a polite or assertive live region.
+
+## [0.4.0] - 2026-12-18
+
+### Added
+
 - **Reactive Forms and `ngModel` support.** `msInput`, `msCheckbox` and
   `msRadio` now read validation state from `formControlName`,
   `[formControl]` and `[(ngModel)]` as well as from Signal Forms, so
